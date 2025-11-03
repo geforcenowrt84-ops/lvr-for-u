@@ -1,0 +1,517 @@
+﻿<html xml:lang="en">
+
+<head>
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    <link rel="shortcut icon" href="heart.png" type="image/x-icon">
+    <title>Morning sunnyy</title>
+    <link type="text/css" rel="stylesheet" href="./file/defaultv2.css">
+    <script type="text/javascript" src="./file/jquery.min.js"></script>
+    <script type="text/javascript" src="./file/jscex.min.js"></script>
+    <script type="text/javascript" src="./file/jscex-parser.js"></script>
+    <script type="text/javascript" src="./file/jscex-jit.js"></script>
+    <script type="text/javascript" src="./file/jscex-builderbase.min.js"></script>
+    <script type="text/javascript" src="./file/jscex-async.min.js"></script>
+    <script type="text/javascript" src="./file/jscex-async-powerpack.min.js"></script>
+    <script type="text/javascript" src="./file/functions.js" charset="utf-8"></script>
+    <script type="text/javascript" src="./file/love.js" charset="utf-8"></script>
+    <style type="text/css">
+        html,
+        body {
+            min-height: 100vh;
+            overflow: hidden;
+        }
+
+        #main {
+            min-height: 100vh;
+            max-height: 100vh;
+            overflow: hidden;
+        }
+
+        /* Music Player Styles */
+        #player-card {
+            width: min(92vw, 520px);
+            background: #fff;
+            border: 2px solid #ff6aa2;
+            border-radius: 14px;
+            box-shadow: 0 10px 28px rgba(255, 106, 162, .2);
+            padding: 16px 18px 20px;
+            text-align: center;
+            font-family: 'PP Neue Montreal', system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+            margin: 8px auto 0 auto;
+        }
+
+        #player-title {
+            margin: 0 0 10px;
+            font-weight: 700;
+        }
+
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 14px;
+        }
+
+        .controls button {
+            padding: 10px 14px;
+            border-radius: 12px;
+            border: 2px solid #ff6aa2;
+            background: #ffe3ef;
+            font-weight: 700;
+            cursor: pointer;
+            min-width: 100px;
+            font-family: 'PP Neue Montreal', system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+        }
+
+        .controls button:disabled {
+            opacity: .5;
+            cursor: not-allowed;
+        }
+
+        /* Intro Overlay Styles */
+        #intro-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 10000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            background:
+                radial-gradient(60% 80% at 30% 20%, rgba(255, 182, 193, 0.55), rgba(255, 255, 255, 0.65) 50%),
+                linear-gradient(135deg, rgba(255, 192, 203, 0.55), rgba(255, 255, 255, 0.85));
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            transition: opacity .6s ease;
+            cursor: pointer;
+        }
+
+        #intro-overlay.intro-hide {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .intro-content {
+            font-family: 'PP Neue Montreal', system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+            color: #1a1a1a;
+            user-select: none;
+        }
+
+        .intro-title {
+            font-weight: 700;
+            letter-spacing: .02em;
+            margin: 0 0 .35em 0;
+            font-size: clamp(28px, 7vw, 72px);
+        }
+
+        .intro-sub {
+            font-weight: 500;
+            opacity: .85;
+            font-size: clamp(14px, 2.6vw, 22px);
+        }
+
+        /* Footer Styles */
+        .site-footer {
+            text-align: center;
+            font-family: 'PP Neue Montreal', system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+            font-size: .95rem;
+            color: #7a4563;
+            opacity: .9;
+            padding: 4px 0 12px 0;
+        }
+
+        .site-footer .heart {
+            color: #ff4d93;
+            display: inline-block;
+            transform-origin: center;
+            animation: heart-beat 1.4s ease-in-out infinite;
+        }
+
+        @keyframes heart-beat {
+            0%, 100% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.15);
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .site-footer .heart {
+                animation: none;
+            }
+        }
+
+        /* Responsive canvas positioning for tree */
+        #canvas {
+            display: block;
+            margin: 0 auto;
+            /* Default: centered horizontally */
+        }
+
+        /* Desktop: shift tree right so timer text is not covered */
+        @media (min-width: 900px) {
+            #canvas {
+                transform: translateX(60px);
+            }
+        }
+
+        /* Mobile: center tree vertically and horizontally */
+        @media (max-width: 600px) {
+            #main {
+                display: flex;
+                flex-direction: column;
+            }
+
+            #wrap {
+                display: flex;
+                flex-direction: column;
+                flex: 1;
+                min-height: 0;
+
+                /* == PAKSA OVERRIDE default.css == */
+                width: 100% !important;
+                height: auto !important;
+                margin: 0 !important;
+                position: static !important;
+                /* Jaga-jaga */
+            }
+
+            #header-content {
+                flex: 0 0 auto;
+                width: 100%;
+                padding-top: 20px;
+            }
+
+            #canvas-container {
+                flex: 1;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                width: 100%;
+            }
+
+            #canvas {
+                margin-top: 0;
+                transform: none;
+                max-height: 60vh;
+                width: auto;
+                height: auto;
+                display: block;
+            }
+
+            /* --- PAKSA OVERRIDE UNTUK TEKS & JAM --- */
+            #text {
+                position: static !important;
+                width: 90% !important;
+                height: auto !important;
+                margin: 0 auto !important;
+                /* Paksa reset posisi absolut */
+                top: auto !important;
+                left: auto !important;
+            }
+
+            #code {
+                text-align: left;
+                font-size: 14px;
+            }
+
+            #clock-box {
+                position: static !important;
+                width: 100% !important;
+                margin-top: 15px;
+                text-align: center;
+                font-size: 16px;
+                /* Paksa reset posisi absolut */
+                top: auto !important;
+                left: auto !important;
+            }
+
+            #clock {
+                margin-left: 0;
+            }
+
+            #clock .digit {
+                font-size: 28px;
+            }
+
+            #clock-box a {
+                font-size: 16px;
+            }
+
+            /* --- AKHIR BAGIAN BARU --- */
+        }
+    </style>
+</head>
+
+<body>
+    
+    <div id="main">
+        
+        <!-- <audio autoplay="autoplay" height="100" width="100"> -->
+        <!-- <source src="renxi.mp3" type="audio/mp3" /> -->
+        <!-- <embed height="100" width="100" src="renxi.mp3" /> -->
+        <!-- </audio> -->
+        <div id="wrap">
+            <div id="header-content">
+                <div id="text">
+                    <div id="code">
+                        <font color="#FF0000"> <span class="say">Dear,</span><br>
+                            <span class="say">Sunny Bebyra,</span><br>
+                            <span class="say">Good morning sayangg</span><br>
+                            <span class="say">semoga hari ini lebih baik dari kemarin/span><br>
+                            <span class="say">uwa uwa uwa uwa love youuuu</span><br>
+                            <span class="say">uwa tau uwa salah, salah bgt bahkan</span><br>
+                            <span class="say">Mwahhhhhhhhh</span><br>
+                            <span class="say">Sometimes I'm afraid to losing us</span><br>
+                            <span class="say">I hope we can make it.</span><br>
+                            <span class="say">I just want you and me</span><br>
+                            <span class="say">forever mwahhhh lagi</span><br>
+                            <span class="say">-- Uwaa Mikhael</span>
+                        </font>
+                        <br />
+                        <br />
+                        </p>
+                    </div>
+                </div>
+                <div id="clock-box">
+                    <span class="STYLE1"></span>
+                    <font color="#FFC1CC">Sunny Sayang, I love you</font>
+                    <span class="STYLE1">for...</span>
+                    <div id="clock"></div>
+                </div>
+            </div>
+            <div id="canvas-container">
+                <canvas id="canvas" width="1100" height="680"></canvas>
+            </div>
+        </div>
+
+        <!-- Music Player -->
+        <section id="player-card" aria-label="Pemutar musik">
+            <p id="player-title">love. — w2e</p>
+            <div class="controls">
+                <button id="play-btn">Play</button>
+                <button id="pause-btn" disabled>Pause</button>
+            </div>
+            <audio id="audio" preload="none">
+                <source src="love.mp3" type="audio/mpeg">
+            </audio>
+        </section>
+
+        <!-- Intro Overlay -->
+        <div id="intro-overlay" tabindex="0">
+            <div class="intro-content">
+                <div class="intro-title">Hi Sunnyy Sayangg</div>
+                <div class="intro-title">Good Morning yaa</div>
+                <div class="intro-sub">dizoom kalau gakeliatan di hp ya</div>
+
+            </div>
+        </div>
+
+        <footer class="site-footer" aria-label="Footer">
+            made with <span class="heart" aria-hidden="true">♥</span> by Mikhael
+        </footer>
+    </div>
+
+    </div>
+
+
+    <script>
+        // Music Player and Intro Overlay JS
+        (function () {
+            // Music Player
+            const audio = document.getElementById('audio');
+            const playBtn = document.getElementById('play-btn');
+            const pauseBtn = document.getElementById('pause-btn');
+            function playAudio() {
+                audio.play().catch(() => { });
+                playBtn.disabled = true;
+                pauseBtn.disabled = false;
+            }
+            function pauseAudio() {
+                audio.pause();
+                playBtn.disabled = false;
+                pauseBtn.disabled = true;
+            }
+            if (playBtn && pauseBtn) {
+                playBtn.addEventListener('click', playAudio);
+                pauseBtn.addEventListener('click', pauseAudio);
+            }
+
+            // Tree Animation Control
+            let startTreeAnimation = null;
+
+            // Intro Overlay
+            function startFromOverlay() {
+                var overlay = document.getElementById('intro-overlay');
+                if (!overlay) return;
+                overlay.classList.add('intro-hide');
+                setTimeout(function () {
+                    if (overlay.parentNode) overlay.parentNode.removeChild(overlay);
+                }, 650);
+                if (playBtn) playBtn.click();
+                if (typeof startTreeAnimation === 'function') startTreeAnimation();
+            }
+            var overlay = document.getElementById('intro-overlay');
+            if (overlay) {
+                overlay.addEventListener('click', startFromOverlay);
+            }
+            document.addEventListener('keydown', function (e) {
+                if (document.getElementById('intro-overlay') && (e.key === 'Enter' || e.key === ' ')) {
+                    e.preventDefault();
+                    startFromOverlay();
+                }
+            });
+
+            // Expose tree animation starter
+            window.setStartTreeAnimation = function (fn) { startTreeAnimation = fn; };
+        })();
+    </script>
+
+    <script>
+        (function () {
+            var canvas = $('#canvas');
+            if (!canvas[0].getContext) {
+                $("#error").show();
+                return false;
+            }
+            var width = canvas.width();
+            var height = canvas.height();
+            canvas.attr("width", width);
+            canvas.attr("height", height);
+            var opts = {
+                seed: {
+                    x: width / 2 - 20,
+                    color: "rgb(190, 26, 37)",
+                    scale: 2
+                },
+                branch: [
+                    [535, 680, 570, 250, 500, 200, 30, 100, [
+                        [540, 500, 455, 417, 340, 400, 13, 100, [
+                            [450, 435, 434, 430, 394, 395, 2, 40]
+                        ]],
+                        [550, 445, 600, 356, 680, 345, 12, 100, [
+                            [578, 400, 648, 409, 661, 426, 3, 80]
+                        ]],
+                        [539, 281, 537, 248, 534, 217, 3, 40],
+                        [546, 397, 413, 247, 328, 244, 9, 80, [
+                            [427, 286, 383, 253, 371, 205, 2, 40],
+                            [498, 345, 435, 315, 395, 330, 4, 60]
+                        ]],
+                        [546, 357, 608, 252, 678, 221, 6, 100, [
+                            [590, 293, 646, 277, 648, 271, 2, 80]
+                        ]]
+                    ]]
+                ],
+                bloom: {
+                    num: 700,
+                    width: 1080,
+                    height: 650,
+                },
+                footer: {
+                    width: 1200,
+                    height: 5,
+                    speed: 10,
+                }
+            }
+            var tree = new Tree(canvas[0], width, height, opts);
+            var seed = tree.seed;
+            var foot = tree.footer;
+            var hold = 1;
+
+            // Remove canvas click/hover logic (no more heart trigger)
+            // Instead, expose a function to start the animation
+            function startTree() {
+                hold = 0;
+            }
+            if (window.setStartTreeAnimation) {
+                window.setStartTreeAnimation(startTree);
+            }
+
+            var seedAnimate = eval(Jscex.compile("async", function () {
+                seed.draw();
+                while (hold) {
+                    $await(Jscex.Async.sleep(10));
+                }
+                while (seed.canScale()) {
+                    seed.scale(0.95);
+                    $await(Jscex.Async.sleep(10));
+                }
+                while (seed.canMove()) {
+                    seed.move(0, 2);
+                    foot.draw();
+                    $await(Jscex.Async.sleep(10));
+                }
+            }));
+
+            var growAnimate = eval(Jscex.compile("async", function () {
+                do {
+                    tree.grow();
+                    $await(Jscex.Async.sleep(10));
+                } while (tree.canGrow());
+            }));
+
+            var flowAnimate = eval(Jscex.compile("async", function () {
+                do {
+                    tree.flower(2);
+                    $await(Jscex.Async.sleep(10));
+                } while (tree.canFlower());
+            }));
+
+            var moveAnimate = eval(Jscex.compile("async", function () {
+                tree.snapshot("p1", 240, 0, 610, 680);
+                while (tree.move("p1", 500, 0)) {
+                    foot.draw();
+                    $await(Jscex.Async.sleep(10));
+                }
+                foot.draw();
+                tree.snapshot("p2", 500, 0, 610, 680);
+
+                canvas.parent().css("background", "url(" + tree.toDataURL('image/png') + ")");
+                canvas.css("background", "#ffe");
+                $await(Jscex.Async.sleep(300));
+                canvas.css("background", "none");
+            }));
+
+            var jumpAnimate = eval(Jscex.compile("async", function () {
+                var ctx = tree.ctx;
+                while (true) {
+                    tree.ctx.clearRect(0, 0, width, height);
+                    tree.jump();
+                    foot.draw();
+                    $await(Jscex.Async.sleep(25));
+                }
+            }));
+
+            var textAnimate = eval(Jscex.compile("async", function () {
+                var together = new Date();
+                together.setFullYear(2025, 9, 5);
+                together.setHours(0);
+                together.setMinutes(0);
+                together.setSeconds(0);
+                together.setMilliseconds(0);
+
+                $("#code").show().typewriter();
+                $("#clock-box").fadeIn(500);
+                while (true) {
+                    timeElapse(together);
+                    $await(Jscex.Async.sleep(1000));
+                }
+            }));
+
+            var runAsync = eval(Jscex.compile("async", function () {
+                $await(seedAnimate());
+                $await(growAnimate());
+                $await(flowAnimate());
+                $await(moveAnimate());
+
+                textAnimate().start();
+
+                $await(jumpAnimate());
+            }));
+
+            runAsync().start();
+        })();
+    </script>
+</body>
+
+</html>
